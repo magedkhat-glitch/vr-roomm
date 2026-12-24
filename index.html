@@ -1,0 +1,564 @@
+<script>
+
+/* ================================================= */
+/* DESIGN CONTROLS — KEEP NEW DESIGN */
+/* ================================================= */
+
+function greenChairs(){
+  document.querySelectorAll(".chairPart").forEach(e =>
+    e.setAttribute("color","#668064")
+  );
+}
+
+function brownChairs(){
+  document.querySelectorAll(".chairPart").forEach(e =>
+    e.setAttribute("color","#805A42")
+  );
+}
+
+function nudeGreyWalls(){
+  document.querySelector("#frontWall")
+    .setAttribute("color","#A7A19A");
+
+  document.querySelector("#leftWall")
+    .setAttribute("color","#A7A19A");
+
+  document.querySelector("#rightWall")
+    .setAttribute("color","#A7A19A");
+}
+
+function greenGreyWalls(){
+  document.querySelector("#frontWall")
+    .setAttribute("color","#8C958B");
+
+  document.querySelector("#leftWall")
+    .setAttribute("color","#8C958B");
+
+  document.querySelector("#rightWall")
+    .setAttribute("color","#8C958B");
+}
+
+function layoutA(){
+
+  document.querySelector("#chair1")
+    .setAttribute("position","2.8 0 0.9");
+
+  document.querySelector("#chair1")
+    .setAttribute("rotation","0 90 0");
+
+  document.querySelector("#chair2")
+    .setAttribute("position","2.8 0 -0.9");
+
+  document.querySelector("#chair2")
+    .setAttribute("rotation","0 90 0");
+
+  document.querySelector("#coffeeTable")
+    .setAttribute("position","0 0.45 0");
+}
+
+function layoutB(){
+
+  document.querySelector("#chair1")
+    .setAttribute("position","2.8 0 1.2");
+
+  document.querySelector("#chair1")
+    .setAttribute("rotation","0 90 0");
+
+  document.querySelector("#chair2")
+    .setAttribute("position","2.8 0 -1.2");
+
+  document.querySelector("#chair2")
+    .setAttribute("rotation","0 90 0");
+
+  document.querySelector("#coffeeTable")
+    .setAttribute("position","-0.35 0.45 0");
+}
+
+function resetDesign(){
+
+  greenChairs();
+  nudeGreyWalls();
+  layoutA();
+
+}
+
+
+/* ================================================= */
+/* ORIGINAL WORKING VR SYSTEM */
+/* ================================================= */
+
+const scene =
+  document.querySelector("a-scene");
+
+const view =
+  document.querySelector("#camera");
+
+const enter =
+  document.querySelector("#enterVR");
+
+const exit =
+  document.querySelector("#exitVR");
+
+const reset =
+  document.querySelector("#recenter");
+
+const status =
+  document.querySelector("#tracking");
+
+
+scene.addEventListener("loaded",()=>{
+
+  const T = AFRAME.THREE;
+
+  const renderer =
+    scene.renderer;
+
+  const stereo =
+    new T.StereoCamera();
+
+  stereo.eyeSep = 0.064;
+  stereo.aspect = 0.5;
+
+  const original =
+    renderer.render.bind(renderer);
+
+  const size =
+    new T.Vector2();
+
+  let active = false;
+
+  let saved = null;
+
+  let raw = null;
+
+  let reference = null;
+
+
+  /* --------------------------------------------- */
+  /* DEVICE ORIENTATION */
+  /* --------------------------------------------- */
+
+  const euler =
+    new T.Euler();
+
+  const q =
+    new T.Quaternion();
+
+  const z =
+    new T.Vector3(0,0,1);
+
+  const fix =
+    new T.Quaternion(
+      -Math.sqrt(.5),
+      0,
+      0,
+      Math.sqrt(.5)
+    );
+
+  const rad =
+    T.MathUtils.degToRad;
+
+
+  function orientation(e){
+
+    if(
+      e.alpha == null ||
+      e.beta == null ||
+      e.gamma == null
+    ){
+      return;
+    }
+
+
+    const angle =
+      screen.orientation?.angle ??
+      window.orientation ??
+      0;
+
+
+    euler.set(
+      rad(e.beta),
+      rad(e.alpha),
+      -rad(e.gamma),
+      "YXZ"
+    );
+
+
+    raw =
+      new T.Quaternion()
+        .setFromEuler(euler)
+        .multiply(fix)
+        .multiply(
+          q.setFromAxisAngle(
+            z,
+            -rad(angle)
+          )
+        );
+
+
+    /*
+      First phone direction =
+      VR center
+    */
+
+    if(!reference){
+
+      reference =
+        raw.clone();
+
+      status.textContent =
+        "Tracking active";
+    }
+
+
+    /*
+      Apply phone rotation
+      relative to Recenter
+    */
+
+    view.object3D.quaternion
+      .copy(saved.rotation)
+      .multiply(
+        reference
+          .clone()
+          .invert()
+          .multiply(raw)
+      );
+
+  }
+
+
+  /* --------------------------------------------- */
+  /* ORIGINAL STEREO RENDERING */
+  /* --------------------------------------------- */
+
+  renderer.render =
+  function(world,camera){
+
+    /*
+      Normal desktop view
+    */
+
+    if(
+      !active ||
+      camera !== scene.camera
+    ){
+
+      return original(
+        world,
+        camera
+      );
+
+    }
+
+
+    /*
+      Update camera
+    */
+
+    camera.updateMatrixWorld(true);
+
+    stereo.update(camera);
+
+
+    /*
+      Get screen size
+    */
+
+    renderer.getSize(size);
+
+
+    const w =
+      Math.floor(size.x / 2);
+
+    const h =
+      size.y;
+
+
+    /*
+      Split screen
+      LEFT EYE
+    */
+
+    renderer.setScissorTest(true);
+
+    renderer.setViewport(
+      0,
+      0,
+      w,
+      h
+    );
+
+    renderer.setScissor(
+      0,
+      0,
+      w,
+      h
+    );
+
+    original(
+      world,
+      stereo.cameraL
+    );
+
+
+    /*
+      RIGHT EYE
+    */
+
+    renderer.setViewport(
+      w,
+      0,
+      size.x - w,
+      h
+    );
+
+    renderer.setScissor(
+      w,
+      0,
+      size.x - w,
+      h
+    );
+
+    original(
+      world,
+      stereo.cameraR
+    );
+
+
+    /*
+      Restore renderer
+    */
+
+    renderer.setScissorTest(false);
+
+    renderer.setViewport(
+      0,
+      0,
+      size.x,
+      h
+    );
+
+  };
+
+
+  /* --------------------------------------------- */
+  /* ENTER VR */
+  /* --------------------------------------------- */
+
+  enter.onclick =
+  async function(){
+
+    if(!window.isSecureContext){
+
+      status.textContent =
+        "Use HTTPS for sensors";
+
+      return;
+    }
+
+
+    if(!window.DeviceOrientationEvent){
+
+      status.textContent =
+        "Orientation unavailable";
+
+      return;
+    }
+
+
+    try{
+
+      if(
+        typeof DeviceOrientationEvent
+          .requestPermission === "function"
+      ){
+
+        const permission =
+          await DeviceOrientationEvent
+            .requestPermission();
+
+
+        if(permission !== "granted"){
+
+          status.textContent =
+            "Permission denied";
+
+          return;
+        }
+
+      }
+
+    }catch(e){
+
+      status.textContent =
+        "Sensor permission failed";
+
+      return;
+    }
+
+
+    /*
+      Save original camera rotation
+    */
+
+    saved = {
+
+      rotation:
+        view.object3D.quaternion.clone()
+
+    };
+
+
+    raw = null;
+
+    reference = null;
+
+
+    /*
+      Disable normal controls
+    */
+
+    view.setAttribute(
+      "look-controls",
+      "enabled",
+      false
+    );
+
+    view.setAttribute(
+      "wasd-controls",
+      "enabled",
+      false
+    );
+
+
+    /*
+      Activate stereo VR
+    */
+
+    active = true;
+
+
+    /*
+      Hide design buttons
+    */
+
+    document.querySelector("#design")
+      .hidden = true;
+
+
+    enter.hidden = true;
+
+    exit.hidden = false;
+
+    reset.hidden = false;
+
+
+    status.textContent =
+      "Waiting for sensor data; hold phone horizontally";
+
+
+    /*
+      Start phone tracking
+    */
+
+    window.addEventListener(
+      "deviceorientation",
+      orientation
+    );
+
+  };
+
+
+  /* --------------------------------------------- */
+  /* RECENTER */
+  /* --------------------------------------------- */
+
+  reset.onclick =
+  function(){
+
+    if(raw){
+
+      reference =
+        raw.clone();
+
+      status.textContent =
+        "Tracking active";
+
+    }
+
+  };
+
+
+  /* --------------------------------------------- */
+  /* EXIT VR */
+  /* --------------------------------------------- */
+
+  exit.onclick =
+  function(){
+
+    active = false;
+
+
+    window.removeEventListener(
+      "deviceorientation",
+      orientation
+    );
+
+
+    /*
+      Restore original camera
+    */
+
+    view.object3D.quaternion.copy(
+      saved.rotation
+    );
+
+
+    /*
+      Restore desktop controls
+    */
+
+    view.setAttribute(
+      "look-controls",
+      "enabled",
+      true
+    );
+
+    view.setAttribute(
+      "wasd-controls",
+      "enabled",
+      true
+    );
+
+
+    /*
+      Show design controls again
+    */
+
+    document.querySelector("#design")
+      .hidden = false;
+
+
+    enter.hidden = false;
+
+    exit.hidden = true;
+
+    reset.hidden = true;
+
+
+    status.textContent =
+      "Normal view";
+
+  };
+
+
+  /* --------------------------------------------- */
+  /* INITIAL DESIGN */
+  /* --------------------------------------------- */
+
+  resetDesign();
+
+});
+
+</script>

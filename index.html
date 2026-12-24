@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Living Room - Design Alternative 2</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<style>
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #222;
+  font-family: Arial, sans-serif;
+}
+
+#controls {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 10000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 95%;
+}
+
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: white;
+  color: #333;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#vrControls {
+  display: none;
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 10001;
+  background: rgba(15, 35, 48, 0.95);
+  padding: 10px;
+  border-radius: 8px;
+  align-items: center;
+  gap: 10px;
+}
+
+#tracking {
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+body.customVR {
+  background: #000;
+}
+
+body.customVR #controls {
+  display: none;
+}
+
+body.customVR #vrControls {
+  display: flex;
+}
+
+body.customVR canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.a-enter-vr {
+  display: none !important;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NORMAL CONTROLS -->
+
+<div id="controls">
+
+<button onclick="greenChairs()">
+Green Chairs
+</button>
+
+<button onclick="brownChairs()">
+Brown Chairs
+</button>
+
+<button onclick="nudeGreyWalls()">
+Nude Grey Walls
+</button>
+
+<button onclick="greenGreyWalls()">
+Green Grey Walls
+</button>
+
+<button onclick="layoutA()">
+Layout A
+</button>
+
+<button onclick="layoutB()">
+Layout B
+</button>
+
+<button onclick="resetDesign()">
+Reset
+</button>
+
+<button onclick="enterCustomVR()">
+Enter VR
+</button>
+
+</div>
+
+
+<!-- CUSTOM VR CONTROLS -->
+
+<div id="vrControls">
+
+<button onclick="exitCustomVR()">
+Exit VR
+</button>
+
+<button onclick="recenterVR()">
+Recenter
+</button>
+
+<span id="tracking">
+Tracking active
+</span>
+
+</div>
+
+
+<!-- SCENE -->
+
+<a-scene
+id="scene"
+
+vr-mode-ui="enabled: false"
+
+renderer="
+antialias: true;
+colorManagement: true;
+physicallyCorrectLights: true
+"
+
+background="color: #D8D3CC">
+
+
+<!-- LIGHTING -->
+
+<a-light
+type="ambient"
+intensity="1.5"
+color="#FFF5E8">
+</a-light>
+
+<a-light
+type="directional"
+intensity="1.2"
+position="-3 6 4"
+color="#FFF0D5">
+</a-light>
+
+<a-light
+type="point"
+intensity="0.45"
+distance="8"
+position="0 3 1"
+color="#FFE4C2">
+</a-light>
+
+
+<!-- FLOOR -->
+
+<a-plane
+id="floor"
+position="0 0 0"
+rotation="-90 0 0"
+width="8"
+height="6"
+color="#B99B7A">
+</a-plane>
+
+
+<!-- FRONT WALL -->
+
+<a-box
+id="frontWall"
+position="0 2.5 -3"
+width="8"
+height="5"
+depth="0.15"
+color="#A7A19A">
+</a-box>
+
+
+<!-- FRONT WALL DESIGN -->
+
+<a-box
+position="0 2.5 -2.88"
+width="3.8"
+height="4.1"
+depth="0.08"
+color="#D1CAC1">
+</a-box>
+
+<a-box
+position="-1.4 2.5 -2.77"
+width="0.12"
+height="4"
+depth="0.1"
+color="#8A7D70">
+</a-box>
+
+<a-box
+position="-0.9 2.5 -2.77"
+width="0.12"
+height="4"
+depth="0.1"
+color="#8A7D70">
+</a-box>
+
+<a-box
+position="0.9 2.5 -2.77"
+width="0.12"
+height="4"
+depth="0.1"
+color="#8A7D70">
+</a-box>
+
+<a-box
+position="1.4 2.5 -2.77"
+width="0.12"
+height="4"
+depth="0.1"
+color="#8A7D70">
+</a-box>
+
+<a-cylinder
+position="0 2.5 -2.68"
+radius="0.75"
+height="0.08"
+rotation="90 0 0"
+color="#B7ADA1">
+</a-cylinder>
+
+
+<!-- LEFT WALL -->
+
+<a-box
+id="leftWall"
+position="-4 2.5 0"
+width="0.15"
+height="5"
+depth="6"
+color="#A7A19A">
+</a-box>
+
+
+<!-- RIGHT WALL -->
+
+<a-box
+id="rightWall"
+position="4 2.5 0"
+width="0.15"
+height="5"
+depth="6"
+color="#A7A19A">
+</a-box>
+
+
+<!-- TV ON LEFT WALL -->
+
+<a-box
+id="tvUnit"
+position="-3.78 0.55 0"
+rotation="0 90 0"
+width="2.8"
+height="0.65"
+depth="0.45"
+color="#AFC4C8">
+</a-box>
+
+<a-box
+id="tv"
+position="-3.70 1.75 0"
+rotation="0 90 0"
+width="2.7"
+height="1.5"
+depth="0.10"
+color="#151515">
+</a-box>
+
+<a-box
+position="-3.63 1.75 0"
+rotation="0 90 0"
+width="2.35"
+height="1.15"
+depth="0.03"
+color="#263D46">
+</a-box>
+
+
+<!-- CHAIR 1 -->
+
+<a-entity
+id="chair1"
+position="2.8 0 0.9"
+rotation="0 90 0">
+
+<a-box
+class="chairPart"
+position="0 0.55 0"
+width="0.9"
+height="0.18"
+depth="0.9"
+color="#668064">
+</a-box>
+
+<a-box
+class="chairPart"
+position="0 1.15 0.35"
+width="0.9"
+height="1.1"
+depth="0.16"
+color="#668064">
+</a-box>
+
+<a-box
+class="chairPart"
+position="-0.43 0.85 0"
+width="0.12"
+height="0.55"
+depth="0.9"
+color="#668064">
+</a-box>
+
+<a-box
+class="chairPart"
+position="0.43 0.85 0"
+width="0.12"
+height="0.55"
+depth="0.9"
+color="#668064">
+</a-box>
+
+<a-cylinder
+position="-0.30 0.25 -0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+<a-cylinder
+position="0.30 0.25 -0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+<a-cylinder
+position="-0.30 0.25 0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+<a-cylinder
+position="0.30 0.25 0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+</a-entity>
+
+
+<!-- CHAIR 2 -->
+
+<a-entity
+id="chair2"
+position="2.8 0 -0.9"
+rotation="0 90 0">
+
+<a-box
+class="chairPart"
+position="0 0.55 0"
+width="0.9"
+height="0.18"
+depth="0.9"
+color="#668064">
+</a-box>
+
+<a-box
+class="chairPart"
+position="0 1.15 0.35"
+width="0.9"
+height="1.1"
+depth="0.16"
+color="#668064">
+</a-box>
+
+<a-box
+class="chairPart"
+position="-0.43 0.85 0"
+width="0.12"
+height="0.55"
+depth="0.9"
+color="#668064">
+</a-box>
+
+<a-box
+class="chairPart"
+position="0.43 0.85 0"
+width="0.12"
+height="0.55"
+depth="0.9"
+color="#668064">
+</a-box>
+
+<a-cylinder
+position="-0.30 0.25 -0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+<a-cylinder
+position="0.30 0.25 -0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+<a-cylinder
+position="-0.30 0.25 0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+<a-cylinder
+position="0.30 0.25 0.30"
+radius="0.045"
+height="0.5"
+color="#75685D">
+</a-cylinder>
+
+</a-entity>
+
+
+<!-- COFFEE TABLE -->
+
+<a-cylinder
+id="coffeeTable"
+position="0 0.45 0"
+radius="0.85"
+height="0.12"
+color="#D7C5B0">
+</a-cylinder>
+
+<a-cylinder
+position="0 0.22 0"
+radius="0.07"
+height="0.45"
+color="#806F60">
+</a-cylinder>
+
+
+<!-- CAMERA -->
+
+<a-entity
+id="cameraRig"
+position="0 0 3.5">
+
+<a-camera
+id="camera"
+position="0 1.6 0"
+look-controls="enabled: true"
+wasd-controls="enabled: true">
+</a-camera>
+
+</a-entity>
+
+</a-scene>
+
+
+<script>
+
+/* ================================================= */
+/* REFERENCES */
+/* ================================================= */
+
+const scene = document.querySelector("#scene");
+const camera = document.querySelector("#camera");
+const vrControls = document.querySelector("#vrControls");
+const controls = document.querySelector("#controls");
+const trackingText = document.querySelector("#tracking");
+
+
+/* ================================================= */
+/* DESIGN CONTROLS */
+/* ================================================= */
+
+function greenChairs() {
+
+document
+.querySelectorAll(".chairPart")
+.forEach(function(part) {
+
+part.setAttribute("color", "#668064");
+
+});
+
+}
+
+
+function brownChairs() {
+
+document
+.querySelectorAll(".chairPart")
+.forEach(function(part) {
+
+part.setAttribute("color", "#805A42");
+
+});
+
+}
+
+
+function nudeGreyWalls() {
+
+document.querySelector("#frontWall")
+.setAttribute("color", "#A7A19A");
+
+document.querySelector("#leftWall")
+.setAttribute("color", "#A7A19A");
+
+document.querySelector("#rightWall")
+.setAttribute("color", "#A7A19A");
+
+}
+
+
+function greenGreyWalls() {
+
+document.querySelector("#frontWall")
+.setAttribute("color", "#8C958B");
+
+document.querySelector("#leftWall")
+.setAttribute("color", "#8C958B");
+
+document.querySelector("#rightWall")
+.setAttribute("color", "#8C958B");
+
+}
+
+
+function layoutA() {
+
+const c1 = document.querySelector("#chair1");
+const c2 = document.querySelector("#chair2");
+const table = document.querySelector("#coffeeTable");
+
+c1.setAttribute("position", "2.8 0 0.9");
+c1.setAttribute("rotation", "0 90 0");
+
+c2.setAttribute("position", "2.8 0 -0.9");
+c2.setAttribute("rotation", "0 90 0");
+
+table.setAttribute("position", "0 0.45 0");
+
+}
+
+
+function layoutB() {
+
+const c1 = document.querySelector("#chair1");
+const c2 = document.querySelector("#chair2");
+const table = document.querySelector("#coffeeTable");
+
+c1.setAttribute("position", "2.8 0 1.2");
+c1.setAttribute("rotation", "0 90 0");
+
+c2.setAttribute("position", "2.8 0 -1.2");
+c2.setAttribute("rotation", "0 90 0");
+
+table.setAttribute("position", "-0.35 0.45 0");
+
+}
+
+
+function resetDesign() {
+
+greenChairs();
+nudeGreyWalls();
+layoutA();
+
+}
+
+
+/* ================================================= */
+/* CUSTOM VR VARIABLES */
+/* ================================================= */
+
+let customVR = false;
+let orientationEnabled = false;
+
+let deviceAlpha = 0;
+let deviceBeta = 0;
+let deviceGamma = 0;
+
+let recenterAlpha = null;
+let recenterBeta = null;
+let recenterGamma = null;
+
+
+/* ================================================= */
+/* STEREO CAMERAS */
+/* ================================================= */
+
+let leftEye = null;
+let rightEye = null;
+
+const eyeSeparation = 0.065;
+
+
+/* ================================================= */
+/* CREATE EYE CAMERAS */
+/* ================================================= */
+
+function createStereoCameras() {
+
+if (leftEye && rightEye) {
+return;
+}
+
+const THREE = AFRAME.THREE;
+
+leftEye = new THREE.PerspectiveCamera(
+75,
+1,
+0.01,
+1000
+);
+
+rightEye = new THREE.PerspectiveCamera(
+75,
+1,
+0.01,
+1000
+);
+
+leftEye.name = "CustomLeftEye";
+rightEye.name = "CustomRightEye";
+
+}
+
+
+/* ================================================= */
+/* UPDATE STEREO CAMERAS */
+/* ================================================= */
+
+function updateStereoCameras(width, height) {
+
+if (!leftEye || !rightEye) {
+return;
+}
+
+const THREE = AFRAME.THREE;
+
+camera.object3D.updateMatrixWorld(true);
+
+const worldPosition = new THREE.Vector3();
+const worldQuaternion = new THREE.Quaternion();
+
+camera.object3D.getWorldPosition(worldPosition);
+camera.object3D.getWorldQuaternion(worldQuaternion);
+
+
+/* Camera right vector */
+
+const right = new THREE.Vector3(1, 0, 0);
+
+right.applyQuaternion(worldQuaternion);
+right.normalize();
+
+
+/* LEFT EYE */
+
+leftEye.position.copy(worldPosition);
+
+leftEye.position.addScaledVector(
+right,
+-eyeSeparation / 2
+);
+
+leftEye.quaternion.copy(worldQuaternion);
+
+
+/* RIGHT EYE */
+
+rightEye.position.copy(worldPosition);
+
+rightEye.position.addScaledVector(
+right,
+eyeSeparation / 2
+);
+
+rightEye.quaternion.copy(worldQuaternion);
+
+
+/* Correct projection for HALF SCREEN */
+
+const halfWidth = width / 2;
+
+leftEye.aspect = halfWidth / height;
+rightEye.aspect = halfWidth / height;
+
+leftEye.fov = camera.data.fov || 75;
+rightEye.fov = camera.data.fov || 75;
+
+leftEye.near = 0.01;
+rightEye.near = 0.01;
+
+leftEye.far = 1000;
+rightEye.far = 1000;
+
+leftEye.updateProjectionMatrix();
+rightEye.updateProjectionMatrix();
+
+}
+
+
+/* ================================================= */
+/* STEREO RENDERER */
+/* ================================================= */
+
+function setupStereoRenderer() {
+
+const renderer = scene.renderer;
+
+if (!renderer) {
+return;
+}
+
+createStereoCameras();
+
+const originalRender =
+renderer.render.bind(renderer);
+
+
+/*
+   Important:
+   We keep the original THREE renderer.
+   We only split its viewport during custom VR.
+*/
+
+renderer.render = function(sceneObject, normalCamera) {
+
+if (!customVR) {
+
+originalRender(
+sceneObject,
+normalCamera
+);
+
+return;
+
+}
+
+const size =
+renderer.getDrawingBufferSize(
+new AFRAME.THREE.Vector2()
+);
+
+const width = size.x;
+const height = size.y;
+
+const halfWidth =
+Math.floor(width / 2);
+
+
+/* Update cameras */
+
+updateStereoCameras(
+width,
+height
+);
+
+
+/* Enable scissor */
+
+renderer.setScissorTest(true);
+
+
+/* ================= LEFT EYE ================= */
+
+renderer.setViewport(
+0,
+0,
+halfWidth,
+height
+);
+
+renderer.setScissor(
+0,
+0,
+halfWidth,
+height
+);
+
+originalRender(
+sceneObject,
+leftEye
+);
+
+
+/* ================= RIGHT EYE ================= */
+
+renderer.setViewport(
+halfWidth,
+0,
+width - halfWidth,
+height
+);
+
+renderer.setScissor(
+halfWidth,
+0,
+width - halfWidth,
+height
+);
+
+originalRender(
+sceneObject,
+rightEye
+);
+
+
+/* Restore renderer */
+
+renderer.setScissorTest(false);
+
+renderer.setViewport(
+0,
+0,
+width,
+height
+);
+
+};
+
+}
+
+
+/* ================================================= */
+/* ENTER CUSTOM VR */
+/* ================================================= */
+
+async function enterCustomVR() {
+
+if (customVR) {
+return;
+}
+
+
+/* Enable custom VR */
+
+customVR = true;
+
+document.body.classList.add("customVR");
+
+controls.style.display = "none";
+vrControls.style.display = "flex";
+
+
+/* Disable normal mouse/touch camera controls */
+
+const lookControls =
+camera.components["look-controls"];
+
+const wasdControls =
+camera.components["wasd-controls"];
+
+if (lookControls) {
+lookControls.pause();
+}
+
+if (wasdControls) {
+wasdControls.pause();
+}
+
+
+/* Create stereo cameras */
+
+createStereoCameras();
+
+
+/* Request motion permission if required */
+
+try {
+
+if (
+typeof DeviceOrientationEvent !== "undefined" &&
+typeof DeviceOrientationEvent.requestPermission === "function"
+) {
+
+const permission =
+await DeviceOrientationEvent.requestPermission();
+
+if (permission !== "granted") {
+
+trackingText.textContent =
+"Motion permission denied";
+
+orientationEnabled = false;
+
+return;
+
+}
+
+}
+
+orientationEnabled = true;
+
+trackingText.textContent =
+"Tracking active";
+
+
+} catch(error) {
+
+console.log(error);
+
+orientationEnabled = true;
+
+trackingText.textContent =
+"Tracking active";
+
+}
+
+
+/* Try landscape */
+
+try {
+
+if (
+screen.orientation &&
+screen.orientation.lock
+) {
+
+await screen.orientation.lock("landscape");
+
+}
+
+} catch(error) {
+
+console.log(
+"Landscape lock unavailable"
+);
+
+}
+
+
+/* If device already sent orientation,
+use it as the initial center */
+
+if (deviceAlpha !== null) {
+
+recenterAlpha = deviceAlpha;
+recenterBeta = deviceBeta;
+recenterGamma = deviceGamma;
+
+}
+
+}
+
+
+/* ================================================= */
+/* EXIT CUSTOM VR */
+/* ================================================= */
+
+function exitCustomVR() {
+
+customVR = false;
+
+orientationEnabled = false;
+
+document.body.classList.remove("customVR");
+
+controls.style.display = "flex";
+vrControls.style.display = "none";
+
+
+/* Resume normal controls */
+
+const lookControls =
+camera.components["look-controls"];
+
+const wasdControls =
+camera.components["wasd-controls"];
+
+if (lookControls) {
+lookControls.play();
+}
+
+if (wasdControls) {
+wasdControls.play();
+}
+
+
+/* Reset camera */
+
+camera.object3D.rotation.set(
+0,
+0,
+0
+);
+
+}
+
+
+/* ================================================= */
+/* RECENTER */
+/* ================================================= */
+
+function recenterVR() {
+
+if (
+recenterAlpha === null ||
+recenterBeta === null ||
+recenterGamma === null
+) {
+
+trackingText.textContent =
+"Move phone once, then press Recenter";
+
+return;
+
+}
+
+recenterAlpha = deviceAlpha;
+recenterBeta = deviceBeta;
+recenterGamma = deviceGamma;
+
+trackingText.textContent =
+"Tracking active";
+
+}
+
+
+/* ================================================= */
+/* DEVICE ORIENTATION */
+/* ================================================= */
+
+window.addEventListener(
+"deviceorientation",
+function(event) {
+
+if (!customVR) {
+return;
+}
+
+if (
+event.alpha === null ||
+event.beta === null ||
+event.gamma === null
+) {
+
+trackingText.textContent =
+"Tracking unavailable";
+
+return;
+
+}
+
+
+/* Save current phone orientation */
+
+deviceAlpha = event.alpha;
+deviceBeta = event.beta;
+deviceGamma = event.gamma;
+
+
+/* First orientation becomes center */
+
+if (recenterAlpha === null) {
+
+recenterAlpha = deviceAlpha;
+recenterBeta = deviceBeta;
+recenterGamma = deviceGamma;
+
+}
+
+
+/* Stop if orientation is not enabled */
+
+if (!orientationEnabled) {
+return;
+}
+
+
+const THREE = AFRAME.THREE;
+
+
+/* Relative rotation */
+
+let yaw =
+deviceAlpha - recenterAlpha;
+
+let pitch =
+deviceBeta - recenterBeta;
+
+let roll =
+deviceGamma - recenterGamma;
+
+
+/* Normalize yaw */
+
+if (yaw > 180) {
+yaw -= 360;
+}
+
+if (yaw < -180) {
+yaw += 360;
+}
+
+
+/* Convert degrees to radians */
+
+yaw =
+THREE.MathUtils.degToRad(yaw);
+
+pitch =
+THREE.MathUtils.degToRad(pitch);
+
+roll =
+THREE.MathUtils.degToRad(roll);
+
+
+/* Apply to camera */
+
+camera.object3D.rotation.set(
+pitch,
+-yaw,
+-roll,
+"YXZ"
+);
+
+
+trackingText.textContent =
+"Tracking active";
+
+},
+true
+);
+
+
+/* ================================================= */
+/* INITIALIZE */
+/* ================================================= */
+
+scene.addEventListener(
+"loaded",
+function() {
+
+setupStereoRenderer();
+
+resetDesign();
+
+});
+
+</script>
+
+</body>
+</html>
